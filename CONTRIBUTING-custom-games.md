@@ -16,7 +16,7 @@ regenerated/wiped without ever touching hand-authored files):
 
 ```
 custom/
-  _base/Dockerfile              # shared Proton base -> lgsm-atr-custom-base
+  _base/Dockerfile              # shared Proton base
   atr-ensh/{Dockerfile,atrenshserver,config/}
   atr-se/{Dockerfile,atrseserver,config/}
   atr-rsdw/{Dockerfile,atrrsdwserver,config/}
@@ -29,8 +29,8 @@ paths work unchanged regardless of where the Dockerfile lives.
 ## Shared Base Image Pattern
 
 `windows-via-proton` games use [custom/_base/Dockerfile](custom/_base/Dockerfile)
-(published as `lgsm-atr-custom-base`) as their parent. `linux-native` games skip
-it and build directly on the LinuxGSM base (see Runtime Classification).
+as their parent. It is built together with each game and is not published.
+`linux-native` games skip it and build directly on the LinuxGSM base (see Runtime Classification).
 
 Benefits:
 
@@ -38,12 +38,11 @@ Benefits:
 2. Shared Proton update policy.
 3. Lower drift between custom games.
 
-Build and publish base first:
+To build a game locally, build the base first:
 
 ```powershell
-$baseTag = "docker.atriarch.systems/lgsm-atr-custom-base:latest"
-docker build -f custom/_base/Dockerfile -t $baseTag .
-docker push $baseTag
+docker build -f custom/_base/Dockerfile -t atr-custom-base:local .
+docker build -f custom/{shortname}/Dockerfile -t {shortname}:local .
 ```
 
 ## New Custom Game Checklist
@@ -54,8 +53,10 @@ docker push $baseTag
    - `windows-via-proton`: `FROM ${ATR_CUSTOM_BASE_IMAGE}`.
    - `linux-native`: `FROM docker.atriarch.systems/linuxgsm:{distro}`.
 4. Register in `serverlist.csv` (the `atr-` prefix marks it custom: the
-   generator skips it and the native CI matrix excludes it).
-5. Build and push image (`lgsm-{shortname}`) via the custom CI flow.
+   generator skips it).
+5. Allow the registry to accept the new image name `lgsm-{shortname}` from the
+   Atriarch.GameHosting.Edge repo. That repo builds and publishes every image,
+   and builds a new game's layer the next time its workflow runs.
 6. Update API requirements/catalog in the control-plane repos.
 7. Validate deploy path and runtime checks in cluster.
 
@@ -86,7 +87,7 @@ Classify each game up front:
 
 For `linux-native` (e.g. RuneScape: Dragonwilds `atr-rsdw`) build directly on
 the LinuxGSM base image (`FROM docker.atriarch.systems/linuxgsm:ubuntu-24.04`) —
-it already ships SteamCMD, so **no** Proton/`lgsm-atr-custom-base` is required.
+it already ships SteamCMD, so **no** Proton base is required.
 Add only the game's own runtime libraries (and 32-bit libs for SteamCMD), copy
 the wrapper, and launch the native binary directly. This keeps the image lean
 (no GE-Proton tarball).
@@ -105,6 +106,7 @@ For `windows-via-proton` include:
 
 ## Release Guidance
 
-1. Rebuild and republish `lgsm-atr-custom-base` weekly and on CVE alerts.
-2. Rebuild child images after base updates.
+1. After a change here, or on CVE alerts, rebuild the affected game layers with
+   the Atriarch.GameHosting.Edge workflow. Merging here does not build anything.
+2. Rebuilding a `windows-via-proton` game also rebuilds the Proton base.
 3. Prefer pinned immutable tags or digests in deployment manifests.

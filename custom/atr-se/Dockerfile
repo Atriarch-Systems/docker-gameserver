@@ -6,7 +6,8 @@
 # Modifications Copyright (c) Atriarch Systems <postmaster@mail.atriarch.systems>
 #
 
-ARG ATR_CUSTOM_BASE_IMAGE=docker.atriarch.systems/lgsm-atr-custom-base:latest
+# Built from custom/_base/Dockerfile just before this image; it is not published.
+ARG ATR_CUSTOM_BASE_IMAGE=atr-custom-base:local
 FROM ${ATR_CUSTOM_BASE_IMAGE}
 
 LABEL maintainer.fork="Atriarch Systems <postmaster@mail.atriarch.systems>"
