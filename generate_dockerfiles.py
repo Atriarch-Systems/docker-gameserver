@@ -4,7 +4,7 @@ from jinja2 import Environment, FileSystemLoader
 
 # Custom (non-LinuxGSM) games use the "atr-" shortname prefix and ship
 # HAND-AUTHORED Dockerfiles (dockerfiles/Dockerfile-atr-*) built FROM a custom
-# base -- the Proton base (lgsm-atr-custom-base) for windows-via-proton games,
+# base -- the Proton base (custom/_base) for windows-via-proton games,
 # or the LinuxGSM base directly for linux-native games. They are NOT rendered
 # from Dockerfile.j2 and must never be overwritten by this generator.
 # See CONTRIBUTING-custom-games.md.

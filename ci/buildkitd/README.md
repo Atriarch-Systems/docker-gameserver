@@ -1,5 +1,8 @@
 # Shared persistent BuildKit for game-server image builds
 
+> No workflow in this repo uses this daemon any more: the two builds described
+> below have moved to Atriarch.GameHosting.Edge.
+
 Ephemeral ARC runner pods get a **fresh, empty** BuildKit per job, so every one
 of ~137 matrix builds does full network round-trips with no local layer cache.
 A single long-lived `buildkitd` with a PVC-backed cache gives all jobs a warm,
